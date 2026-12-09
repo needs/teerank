@@ -3,6 +3,14 @@ import { ServerHeader } from "../packet";
 import { GameServerInfoPacket } from "../packets/gameServerInfo";
 import { GameServer, GameServerSnapshot, GameServerState } from "@prisma/client";
 import { processGameServerInfo } from "./pollGameServer";
+import { getBlockedPlayers } from "../blockedPlayers";
+
+jest.mock('../blockedPlayers');
+const blockedPlayersMock = jest.mocked(getBlockedPlayers);
+
+beforeEach(() => {
+  blockedPlayersMock.mockResolvedValue(new Set());
+});
 
 const newGameServer = (): GameServer & { gameServerState: GameServerState | null } => ({
   id: 1,
@@ -108,4 +116,31 @@ test('processGameServerInfo', async () => {
       }
     })
   }));
+});
+
+test('processGameServerInfo drops blocked players before any write', async () => {
+  const clients = [
+    { name: 'kept', clan: 'clan1', country: 1, score: 100, inGame: true, _origin: ServerHeader.Vanilla },
+    { name: 'blocked', clan: 'clan2', country: 2, score: 200, inGame: true, _origin: ServerHeader.Vanilla },
+  ];
+
+  blockedPlayersMock.mockResolvedValue(new Set(['blocked']));
+  prismaMock.map.upsert.mockResolvedValue(mockMap);
+  prismaMock.gameServerSnapshot.create.mockResolvedValue({ id: 1 } as unknown as GameServerSnapshot);
+  prismaMock.$transaction.mockImplementation(((operations: Promise<unknown>[]) => Promise.all(operations)) as never);
+
+  await processGameServerInfo(newGameServer(), newGameServerInfo(clients));
+
+  expect(prismaMock.clan.createMany).toHaveBeenCalledWith({ data: [{ name: 'clan1' }], skipDuplicates: true });
+
+  const playerUpsert = prismaMock.$queryRawTyped.mock.calls[0][0] as unknown as { values: unknown[] };
+  expect(playerUpsert.values).toEqual([['kept'], ['clan1']]);
+
+  const snapshot = prismaMock.gameServerSnapshot.create.mock.calls[0][0].data as { numClients: number; clients: { createMany: { data: { playerName: string }[] } } };
+  expect(snapshot.clients.createMany.data.map((client) => client.playerName)).toEqual(['kept']);
+  // Reported counts stay as the server sent them.
+  expect(snapshot.numClients).toBe(2);
+
+  const state = prismaMock.gameServerState.upsert.mock.calls[0][0].create as { clients: { createMany: { data: { playerName: string }[] } } };
+  expect(state.clients.createMany.data.map((client) => client.playerName)).toEqual(['kept']);
 });

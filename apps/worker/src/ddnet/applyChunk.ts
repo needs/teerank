@@ -19,6 +19,7 @@ import {
 } from "@prisma/client/sql";
 import { isStubName } from "@teerank/teerank";
 import { prisma } from "../prisma";
+import { getBlockedPlayers } from "../blockedPlayers";
 import { DdnetRaceRow, DdnetTeamRaceRow } from "./stream";
 
 export const DDNET_GAME_TYPE = 'DDraceNetwork';
@@ -93,7 +94,8 @@ export async function resolveMapIds(mapNames: string[]) {
 }
 
 async function resolvePlayerIds(lastSeenByName: Map<string, Date>) {
-  const names = [...lastSeenByName.keys()];
+  const blocked = await getBlockedPlayers();
+  const names = [...lastSeenByName.keys()].filter((name) => !blocked.has(name));
 
   for (const names_ of chunk(names, INSERT_CHUNK_SIZE)) {
     await prisma.$queryRawTyped(

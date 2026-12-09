@@ -1,4 +1,5 @@
 import { prisma } from "../prisma";
+import { getBlockedPlayers } from "../blockedPlayers";
 import { resetPackets, getReceivedPackets, sendRequests, setupSockets } from "../socket";
 import { GameServerInfoPacket, unpackGameServerInfoPackets } from "../packets/gameServerInfo";
 import { headerBuffer } from "../packet";
@@ -56,6 +57,9 @@ export async function processGameServerInfo(
   gameServer: GameServer & { gameServerState: GameServerState | null },
   gameServerInfo: GameServerInfoPacket,
 ) {
+  const blocked = await getBlockedPlayers();
+  const clients = gameServerInfo.clients.filter((client) => !blocked.has(client.name));
+
   const map = await prisma.map.upsert({
     select: {
       id: true,
@@ -83,7 +87,7 @@ export async function processGameServerInfo(
   });
 
   // Sort to avoid deadlocks
-  const uniqClans = [...new Set(gameServerInfo.clients.map((client) => client.clan).filter((clan) => clan !== ''))].sort();
+  const uniqClans = [...new Set(clients.map((client) => client.clan).filter((clan) => clan !== ''))].sort();
 
   const operations: Prisma.PrismaPromise<unknown>[] = [];
 
@@ -94,7 +98,7 @@ export async function processGameServerInfo(
     skipDuplicates: true,
   }));
 
-  const uniqClients = sortBy(uniqBy(gameServerInfo.clients, 'name'), 'name');
+  const uniqClients = sortBy(uniqBy(clients, 'name'), 'name');
 
   if (uniqClients.length > 0) {
     operations.push(prisma.$queryRawTyped(upsertPlayers(
@@ -129,7 +133,7 @@ export async function processGameServerInfo(
 
       clients: {
         createMany: {
-          data: gameServerInfo.clients.map((client) => ({
+          data: clients.map((client) => ({
             playerName: client.name,
             clanName: client.clan === "" ? undefined : client.clan,
             country: client.country,
@@ -152,7 +156,7 @@ export async function processGameServerInfo(
     },
   }));
 
-  const stateClients = gameServerInfo.clients.map((client) => ({
+  const stateClients = clients.map((client) => ({
     playerName: client.name,
     clanName: client.clan === "" ? undefined : client.clan,
     country: client.country,

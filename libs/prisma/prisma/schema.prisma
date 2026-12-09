@@ -115,6 +115,13 @@ model Player {
   @@index([clanName])
 }
 
+// Names erased at the player's request. The worker drops them at both
+// ingestion edges so the Player row is never recreated.
+model BlockedPlayer {
+  name      String   @id
+  createdAt DateTime @default(now())
+}
+
 enum RankMethod {
   ELO
   TIME

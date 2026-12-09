@@ -11,7 +11,8 @@ cd "${CONDUCTOR_ROOT_PATH:-.}"
 
 export COMPOSE_PROJECT_NAME=teerank
 
-[ -d node_modules ] || npm install
+# node_modules being present says nothing about it matching the synced lockfile.
+npm install
 
 # Wait only for what the apps need; bullboard and pghero can take their time.
 docker compose up --detach --wait postgres redis minio

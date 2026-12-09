@@ -9,5 +9,6 @@ export const bullmqConnection: RedisOptions = {
 
 export async function lastCompletedJobDate(queue: Queue) {
   const lastCompletedJob = await queue.getCompleted();
-  return lastCompletedJob.length > 0 ? lastCompletedJob[0].processedOn : null;
+  const processedOn = lastCompletedJob[0]?.processedOn;
+  return processedOn === undefined ? null : new Date(processedOn);
 }

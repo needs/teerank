@@ -12,7 +12,13 @@ import { getMapActivity } from '../../../../../utils/activity';
 import { getDdnetMapHeader } from '../../../../../utils/ddnetMap';
 import { formatInteger } from '../../../../../utils/format';
 
-function MapperLinks({ ddnetMap, mappers }: { ddnetMap: { mapper: string }; mappers: string[] }) {
+function MapperLinks({
+  ddnetMap,
+  mappers,
+}: {
+  ddnetMap: { mapper: string };
+  mappers: string[];
+}) {
   if (mappers.length === 0) {
     return <>{ddnetMap.mapper}</>;
   }
@@ -48,7 +54,9 @@ function DdnetMapStats({
   };
   recordsPath: string;
 }) {
-  const tiles = ddnetMap.tiles.map((tile) => tile.toLowerCase().replace(/_/g, ' '));
+  const tiles = ddnetMap.tiles.map((tile) =>
+    tile.toLowerCase().replace(/_/g, ' ')
+  );
 
   return (
     <>
@@ -64,7 +72,11 @@ function DdnetMapStats({
         </span>
       )}
       <span className="px-4">
-        <Link prefetch={false} className="hover:underline" href={{ pathname: recordsPath }}>
+        <Link
+          prefetch={false}
+          className="hover:underline"
+          href={{ pathname: recordsPath }}
+        >
           {formatInteger(ddnetMap.finishCount)} finishes
         </Link>
       </span>
@@ -72,13 +84,14 @@ function DdnetMapStats({
   );
 }
 
-export default async function Index({
-  children,
-  params,
-}: {
+export default async function Index(props: {
   children: React.ReactNode;
-  params: { [key: string]: string };
+  params: Promise<{ [key: string]: string }>;
 }) {
+  const params = await props.params;
+
+  const { children } = props;
+
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 
   const map = await prisma.map.findUnique({
@@ -103,7 +116,9 @@ export default async function Index({
     <div className="flex flex-col gap-4 py-8">
       <header className="px-8 xl:px-20">
         <ActivityHeader
-          apiPath={`/api/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}/activity`}
+          apiPath={`/api/gametype/${encodeString(
+            gameTypeName
+          )}/map/${encodeString(mapName)}/activity`}
           activity={activity}
           contentClassName="flex-col justify-center gap-2"
         >
@@ -121,13 +136,20 @@ export default async function Index({
               <h1 className="flex flex-row flex-wrap items-baseline gap-x-3">
                 <span className="text-2xl font-bold">{mapName}</span>
                 {ddnet !== null && ddnet.ddnetMap.stars > 0 && (
-                  <span className="text-[#970]" title={`${ddnet.ddnetMap.stars} stars`}>
+                  <span
+                    className="text-[#970]"
+                    title={`${ddnet.ddnetMap.stars} stars`}
+                  >
                     {'★'.repeat(ddnet.ddnetMap.stars)}
                   </span>
                 )}
                 {ddnet !== null && (
                   <span className="text-base font-normal">
-                    by <MapperLinks ddnetMap={ddnet.ddnetMap} mappers={ddnet.mappers} />
+                    by{' '}
+                    <MapperLinks
+                      ddnetMap={ddnet.ddnetMap}
+                      mappers={ddnet.mappers}
+                    />
                   </span>
                 )}
               </h1>
@@ -135,7 +157,9 @@ export default async function Index({
                 <span className="pr-4">
                   <Link
                     className="hover:underline"
-                    href={{ pathname: `/gametype/${encodeString(gameTypeName)}` }}
+                    href={{
+                      pathname: `/gametype/${encodeString(gameTypeName)}`,
+                    }}
                   >
                     {gameTypeName}
                   </Link>
@@ -143,7 +167,9 @@ export default async function Index({
                 {ddnet !== null && (
                   <DdnetMapStats
                     ddnetMap={ddnet.ddnetMap}
-                    recordsPath={`/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}/records`}
+                    recordsPath={`/gametype/${encodeString(
+                      gameTypeName
+                    )}/map/${encodeString(mapName)}/records`}
                   />
                 )}
               </div>

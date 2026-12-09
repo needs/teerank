@@ -11,8 +11,9 @@ const paramsSchema = z.object({
 
 export async function GET(
   _request: Request,
-  { params }: { params: { ip: string; port: string; snapshotId: string } }
+  props: { params: Promise<{ ip: string; port: string; snapshotId: string }> }
 ) {
+  const params = await props.params;
   const parsedParams = paramsSchema.safeParse(params);
 
   if (!parsedParams.success) {

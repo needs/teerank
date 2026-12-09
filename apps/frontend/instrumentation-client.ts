@@ -28,3 +28,5 @@ if (process.env.SENTRY_DSN) {
     ],
   });
 }
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

@@ -4,7 +4,6 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
-import prisma from "./utils/prisma";
 import { ignoreTransactions, tracesSampleRate, tracesSampler } from "./utils/sentrySampling";
 
 if (process.env.SENTRY_DSN) {
@@ -17,11 +16,5 @@ if (process.env.SENTRY_DSN) {
 
     // Setting this option to true will print useful information to the console while you're setting up Sentry.
     debug: false,
-
-    integrations: [
-      new Sentry.Integrations.Prisma({
-        client: prisma,
-      })
-    ]
   });
 }

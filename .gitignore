@@ -55,3 +55,9 @@ search-index.json
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+.claude/worktrees
+.claude/settings.local.json
+.nx/polygraph
+.nx/self-healing
+.nx/migrate-runs

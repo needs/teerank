@@ -13,13 +13,14 @@ import { SharedRatio } from '../../../components/SharedRatio';
 import { getPlayerActivity } from '../../../utils/activity';
 import { countTeammates } from '../../../utils/teammates';
 
-export default async function Index({
-  params,
-  children,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
   children: React.ReactNode;
 }) {
+  const params = await props.params;
+
+  const { children } = props;
+
   const { playerName } = paramsSchema.parse(params);
 
   const player = await prisma.player.findUnique({

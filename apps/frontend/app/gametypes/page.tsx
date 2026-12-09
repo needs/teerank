@@ -13,11 +13,10 @@ export const metadata = {
   },
 };
 
-export default async function Index({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
   const { page } = searchParamSchema.parse(searchParams);
 
   const [gameTypes, gameTypeCount] = await Promise.all([
@@ -112,20 +111,14 @@ export default async function Index({
               alignRight
               label={formatInteger(gameType.clanCount)}
               href={{
-                pathname: `/gametype/${encodeString(
-                  gameType.name
-                )}/clans`,
+                pathname: `/gametype/${encodeString(gameType.name)}/clans`,
               }}
             />
             <ListCell
               alignRight
-              label={formatInteger(
-                gameType.gameServerCount
-              )}
+              label={formatInteger(gameType.gameServerCount)}
               href={{
-                pathname: `/gametype/${encodeString(
-                  gameType.name
-                )}/servers`,
+                pathname: `/gametype/${encodeString(gameType.name)}/servers`,
               }}
             />
             <ListCell
@@ -135,10 +128,7 @@ export default async function Index({
                 pathname: `/gametype/${encodeString(gameType.name)}/maps`,
               }}
             />
-            <ListCell
-              alignRight
-              label={formatPlayTime(gameType.playTime)}
-            />
+            <ListCell alignRight label={formatPlayTime(gameType.playTime)} />
           </Fragment>
         ))}
       </List>

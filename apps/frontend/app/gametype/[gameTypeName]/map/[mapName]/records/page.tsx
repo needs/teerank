@@ -9,7 +9,10 @@ import { paramsSchema } from '../schema';
 import { searchParamPageSchema } from '../../../../../../utils/page';
 import { sharedHiddenParam } from '../../../../../../utils/shared';
 import { encodeString } from '../../../../../../utils/encoding';
-import { formatFinishTime, formatTimeDelta } from '../../../../../../utils/format';
+import {
+  formatFinishTime,
+  formatTimeDelta,
+} from '../../../../../../utils/format';
 import {
   getCompareSplits,
   getDdnetMap,
@@ -18,21 +21,25 @@ import {
   listTeamRecords,
 } from '../../../../../../utils/ddnetMap';
 import { StepLineChart } from '../../../../../../components/Chart';
-import { RecordList, RecordRanks } from '../../../../../../components/RecordList';
+import {
+  RecordList,
+  RecordRanks,
+} from '../../../../../../components/RecordList';
 import { DDNetAttribution } from '../../../../../../components/DDNetAttribution';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 
   return {
     title: `${mapName} records - ${gameTypeName}`,
     description: `Record times for ${mapName} in ${gameTypeName}`,
     alternates: {
-      canonical: `https://teerank.io/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}/records`,
+      canonical: `https://teerank.io/gametype/${encodeString(
+        gameTypeName
+      )}/map/${encodeString(mapName)}/records`,
     },
   };
 }
@@ -118,7 +125,9 @@ function Checkpoints({
                   : 'text-right'
               }
             >
-              {losses[index] === null ? '' : formatTimeDelta(losses[index] as number)}
+              {losses[index] === null
+                ? ''
+                : formatTimeDelta(losses[index] as number)}
             </span>
             {showCompare && (
               <span className="text-right">
@@ -139,13 +148,12 @@ function Checkpoints({
   );
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { gameTypeName, mapName } = paramsSchema.parse(params);
   const { page } = searchParamPageSchema.parse(searchParams);
 
@@ -153,8 +161,8 @@ export default async function Index({
     searchParams['ranks'] === 'team'
       ? 'team'
       : searchParams['ranks'] === 'duo'
-        ? 'duo'
-        : 'solo';
+      ? 'duo'
+      : 'solo';
   const compareName =
     typeof searchParams['compare'] === 'string'
       ? searchParams['compare']
@@ -198,7 +206,9 @@ export default async function Index({
       : getCompareSplits(map.id, compareName),
   ]);
 
-  const pathname = `/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}/records`;
+  const pathname = `/gametype/${encodeString(gameTypeName)}/map/${encodeString(
+    mapName
+  )}/records`;
 
   return (
     <>
@@ -208,7 +218,9 @@ export default async function Index({
             points={events.map((event) => ({
               date: event.date,
               value: event.time,
-              label: `${formatFinishTime(event.time)} by ${event.names.join(', ')} — ${format(event.date, 'MMM yyyy')}`,
+              label: `${formatFinishTime(event.time)} by ${event.names.join(
+                ', '
+              )} — ${format(event.date, 'MMM yyyy')}`,
             }))}
             endDate={new Date()}
           />

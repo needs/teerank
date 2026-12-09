@@ -17,18 +17,19 @@ import { Metadata } from 'next';
 import { ActivityHeader } from '../../../../components/ActivityHeader';
 import { getServerActivity } from '../../../../utils/activity';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { ip, port } = paramsSchema.parse(params);
 
   return {
     title: `Server ${ip}:${port}`,
     description: `List of ranked players for ${ip}:${port}`,
     alternates: {
-      canonical: `https://teerank.io/server/${encodeString(ip)}/${encodeString(port.toString())}`,
+      canonical: `https://teerank.io/server/${encodeString(ip)}/${encodeString(
+        port.toString()
+      )}`,
     },
   };
 }
@@ -68,13 +69,12 @@ function OfflineServer({ gameServer }: { gameServer: GameServer }) {
   );
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: z.infer<typeof paramsSchema>;
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const parsedParams = paramsSchema.safeParse(params);
   const { page } = searchParamPageSchema.parse(searchParams);
 
@@ -154,7 +154,9 @@ export default async function Index({
       >
         <header className="px-8 xl:px-20">
           <ActivityHeader
-            apiPath={`/api/server/${encodeIp(gameServer.ip)}/${gameServer.port}/activity`}
+            apiPath={`/api/server/${encodeIp(gameServer.ip)}/${
+              gameServer.port
+            }/activity`}
             activity={activity}
             contentClassName="flex-row items-center gap-4"
           >

@@ -21,11 +21,10 @@ export const metadata = {
   },
 };
 
-export default async function Index({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
   const { page } = searchParamSchema.parse(searchParams);
 
   let nameFilter: string[] | undefined;

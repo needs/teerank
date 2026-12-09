@@ -13,27 +13,27 @@ import { formatPlayTime } from '../../../../utils/format';
 const OBSERVATION_SECONDS = 5 * 60;
 const RECENT_CLIENT_COUNT = 500;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
 
   return {
     title: `Player ${playerName} - Activity`,
     description: 'Servers a Teeworlds player was recently seen on',
     alternates: {
-      canonical: `https://teerank.io/player/${encodeString(playerName)}/activity`,
+      canonical: `https://teerank.io/player/${encodeString(
+        playerName
+      )}/activity`,
     },
   };
 }
 
-export default async function Index({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }) {
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
 
   const player = await prisma.player.findUnique({
@@ -192,9 +192,7 @@ export default async function Index({
           <LastSeen
             lastSeenAt={server.snapshot.createdAt}
             gameServers={
-              onlineAddresses.has(address)
-                ? [server.snapshot.gameServer]
-                : []
+              onlineAddresses.has(address) ? [server.snapshot.gameServer] : []
             }
             className="text-right"
           />

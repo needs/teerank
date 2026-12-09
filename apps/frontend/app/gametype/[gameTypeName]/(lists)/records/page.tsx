@@ -8,27 +8,27 @@ import { listRecentRecords } from '../../../../../utils/ddnetMap';
 import { RecordList } from '../../../../../components/RecordList';
 import { DDNetAttribution } from '../../../../../components/DDNetAttribution';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { gameTypeName } = paramsSchema.parse(params);
 
   return {
     title: `Records - ${gameTypeName}`,
     description: `Latest map records in ${gameTypeName}`,
     alternates: {
-      canonical: `https://teerank.io/gametype/${encodeString(gameTypeName)}/records`,
+      canonical: `https://teerank.io/gametype/${encodeString(
+        gameTypeName
+      )}/records`,
     },
   };
 }
 
-export default async function Index({
-  params,
-}: {
-  params: { [key: string]: string };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
 }) {
+  const params = await props.params;
   const { gameTypeName } = paramsSchema.parse(params);
 
   if (gameTypeName !== 'DDraceNetwork') {

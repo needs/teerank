@@ -5,29 +5,29 @@ import { paramsSchema, searchParamsSchema } from '../schema';
 import { encodeString } from '../../../../../../utils/encoding';
 import { z } from 'zod';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 
   return {
     title: `${mapName} - ${gameTypeName}`,
     description: `List of ranked servers for ${mapName} in ${gameTypeName}`,
     alternates: {
-      canonical: `https://teerank.io/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}/servers`,
+      canonical: `https://teerank.io/gametype/${encodeString(
+        gameTypeName
+      )}/map/${encodeString(mapName)}/servers`,
     },
   };
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { page } = searchParamsSchema.parse(searchParams);
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 

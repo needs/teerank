@@ -10,13 +10,14 @@ import { ClanPlayerCount } from './ClanPlayerCount';
 import { ActivityHeader } from '../../../components/ActivityHeader';
 import { getClanActivity } from '../../../utils/activity';
 
-export default async function Index({
-  params,
-  children,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
   children: React.ReactNode;
 }) {
+  const params = await props.params;
+
+  const { children } = props;
+
   const { clanName } = paramsSchema.parse(params);
 
   const clan = await prisma.clan.findUnique({
@@ -44,14 +45,14 @@ export default async function Index({
         clan: {
           name: clanName,
         },
-      }
+      },
     }),
     prisma.clanInfoMap.count({
       where: {
         clan: {
           name: clanName,
         },
-      }
+      },
     }),
     getClanActivity(clan.id, { range: '1y' }),
   ]);

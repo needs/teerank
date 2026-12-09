@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { decodeString } from '../../../../../utils/encoding';
 import prisma from '../../../../../utils/prisma';
-import { getPlayerActivity, rangeParamsFromSearch } from '../../../../../utils/activity';
+import {
+  getPlayerActivity,
+  rangeParamsFromSearch,
+} from '../../../../../utils/activity';
 
 const paramsSchema = z.object({
   playerName: z.string().transform(decodeString),
@@ -10,8 +13,9 @@ const paramsSchema = z.object({
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { playerName: string } }
+  props: { params: Promise<{ playerName: string }> }
 ) {
+  const params = await props.params;
   const parsedParams = paramsSchema.safeParse(params);
 
   if (!parsedParams.success) {
@@ -28,6 +32,9 @@ export async function GET(
   }
 
   return NextResponse.json(
-    await getPlayerActivity(player.id, rangeParamsFromSearch(request.nextUrl.searchParams))
+    await getPlayerActivity(
+      player.id,
+      rangeParamsFromSearch(request.nextUrl.searchParams)
+    )
   );
 }

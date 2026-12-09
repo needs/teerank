@@ -12,29 +12,29 @@ import {
 } from '@prisma/client/sql';
 import { sharedHiddenParam } from '../../../../../utils/shared';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 
   return {
     title: `${mapName} - ${gameTypeName}`,
     description: `List of ranked players for ${mapName} in ${gameTypeName}`,
     alternates: {
-      canonical: `https://teerank.io/gametype/${encodeString(gameTypeName)}/map/${encodeString(mapName)}`,
+      canonical: `https://teerank.io/gametype/${encodeString(
+        gameTypeName
+      )}/map/${encodeString(mapName)}`,
     },
   };
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { page } = searchParamsSchema.parse(searchParams);
   const { gameTypeName, mapName } = paramsSchema.parse(params);
 
@@ -142,10 +142,12 @@ export default async function Index({
         lastSeenAt: playerInfoMap.player.lastSeenAt,
         pollCount: playerInfoMap.player.pollCount,
         occurrenceCount: playerInfoMap.player.occurrenceCount,
-        gameServers: playerInfoMap.player.gameServerStateClients.map((client) => ({
-          ip: client.gameServerState.gameServer?.ip ?? '',
-          port: client.gameServerState.gameServer?.port ?? 0,
-        })),
+        gameServers: playerInfoMap.player.gameServerStateClients.map(
+          (client) => ({
+            ip: client.gameServerState.gameServer?.ip ?? '',
+            port: client.gameServerState.gameServer?.port ?? 0,
+          })
+        ),
       }))}
     />
   );

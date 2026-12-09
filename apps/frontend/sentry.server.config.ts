@@ -3,7 +3,6 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
-import prisma from "./utils/prisma";
 import { ignoreTransactions, tracesSampleRate, tracesSampler } from "./utils/sentrySampling";
 
 if (process.env.SENTRY_DSN) {
@@ -19,11 +18,5 @@ if (process.env.SENTRY_DSN) {
 
     // uncomment the line below to enable Spotlight (https://spotlightjs.com)
     // spotlight: process.env.NODE_ENV === 'development',
-
-    integrations: [
-      new Sentry.Integrations.Prisma({
-        client: prisma,
-      })
-    ]
   });
 }

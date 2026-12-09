@@ -27,18 +27,19 @@ import {
   getDdnetPartners,
 } from '../../../../utils/ddnetPlayer';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
 
   return {
     title: `Player ${playerName} - Teammates`,
     description: 'Players a Teeworlds player spent the most time with',
     alternates: {
-      canonical: `https://teerank.io/player/${encodeString(playerName)}/teammates`,
+      canonical: `https://teerank.io/player/${encodeString(
+        playerName
+      )}/teammates`,
     },
   };
 }
@@ -235,13 +236,12 @@ async function PartnerList({
   );
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: z.infer<typeof paramsSchema>;
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
   const { page } = searchParamPageSchema.parse(searchParams);
   const source = searchParams['source'] === 'finishes' ? 'finishes' : 'polled';

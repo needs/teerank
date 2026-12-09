@@ -13,11 +13,10 @@ export const metadata = {
   },
 };
 
-export default async function Index({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
   const { query } = searchParamSchema.parse(searchParams);
 
   if (query.length < 2) {
@@ -29,7 +28,13 @@ export default async function Index({
   });
 
   return (
-    <LayoutTabs query={query} selectedTab="players" playerCount={players.length} clanCount={clans.length} gameServerCount={gameServers.length}>
+    <LayoutTabs
+      query={query}
+      selectedTab="players"
+      playerCount={players.length}
+      clanCount={clans.length}
+      gameServerCount={gameServers.length}
+    >
       <PlayerList
         playerCount={players.length}
         rankMethod={null}

@@ -5,7 +5,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { useDebounce } from '../utils/hooks';
@@ -66,13 +65,7 @@ export function SnapshotProvider({
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [lastLoaded, setLastLoaded] = useState<Snapshot | null>(null);
-  const cacheRef = useRef<Map<number, Snapshot>>();
-
-  if (cacheRef.current === undefined) {
-    cacheRef.current = new Map();
-  }
-
-  const cache = cacheRef.current;
+  const [cache] = useState<Map<number, Snapshot>>(() => new Map());
   const selected = selectedIndex === null ? null : snapshots[selectedIndex];
   const debouncedSelected = useDebounce(selected, 150);
   const snapshot =

@@ -13,11 +13,10 @@ import {
 } from '@prisma/client/sql';
 import { sharedHiddenParam } from '../../../../utils/shared';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { gameTypeName } = paramsSchema.parse(params);
 
   return {
@@ -29,13 +28,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { page } = searchParamsSchema.parse(searchParams);
   const { gameTypeName } = paramsSchema.parse(params);
 
@@ -102,7 +100,7 @@ export default async function Index({
             rating: {
               sort: 'desc',
               nulls: 'last',
-            }
+            },
           },
           {
             playTime: 'desc',
@@ -124,21 +122,27 @@ export default async function Index({
   return (
     <PlayerList
       playerCount={filteredCount ?? gameType.playerCount}
-      rankMethod={gameType.rankMethod === RankMethod.TIME ? null : gameType.rankMethod}
-      players={gameType.playerInfoGameTypes.map((playerInfoGameType, index) => ({
-        rank: (page - 1) * 100 + index + 1,
-        name: playerInfoGameType.playerName,
-        clan: playerInfoGameType.player.clanName ?? undefined,
-        rating: playerInfoGameType.rating ?? undefined,
-        playTime: playerInfoGameType.playTime,
-        lastSeenAt: playerInfoGameType.player.lastSeenAt,
-        pollCount: playerInfoGameType.player.pollCount,
-        occurrenceCount: playerInfoGameType.player.occurrenceCount,
-        gameServers: playerInfoGameType.player.gameServerStateClients.map((client) => ({
-          ip: client.gameServerState.gameServer?.ip ?? '',
-          port: client.gameServerState.gameServer?.port ?? 0,
-        })),
-      }))}
+      rankMethod={
+        gameType.rankMethod === RankMethod.TIME ? null : gameType.rankMethod
+      }
+      players={gameType.playerInfoGameTypes.map(
+        (playerInfoGameType, index) => ({
+          rank: (page - 1) * 100 + index + 1,
+          name: playerInfoGameType.playerName,
+          clan: playerInfoGameType.player.clanName ?? undefined,
+          rating: playerInfoGameType.rating ?? undefined,
+          playTime: playerInfoGameType.playTime,
+          lastSeenAt: playerInfoGameType.player.lastSeenAt,
+          pollCount: playerInfoGameType.player.pollCount,
+          occurrenceCount: playerInfoGameType.player.occurrenceCount,
+          gameServers: playerInfoGameType.player.gameServerStateClients.map(
+            (client) => ({
+              ip: client.gameServerState.gameServer?.ip ?? '',
+              port: client.gameServerState.gameServer?.port ?? 0,
+            })
+          ),
+        })
+      )}
     />
   );
 }

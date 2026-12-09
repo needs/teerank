@@ -1,6 +1,9 @@
 import { prismaMock } from "../../test/mockPrisma";
 import { fillClanActivePlayerCount } from "./fillClanActivePlayerCount";
 
+// groupBy's generic signature is too complex for DeepMockProxy to unwrap.
+const groupByMock = prismaMock.player.groupBy as unknown as jest.Mock;
+
 describe('fillClanActivePlayerCount', () => {
   test('one additional player in existing clan', async () => {
     prismaMock.clan.findMany.mockResolvedValue(
@@ -16,7 +19,7 @@ describe('fillClanActivePlayerCount', () => {
       ]
     );
 
-    prismaMock.player.groupBy.mockResolvedValue(
+    groupByMock.mockResolvedValue(
       [
         {
           name: 'player1',
@@ -49,7 +52,7 @@ describe('fillClanActivePlayerCount', () => {
   test('one player in a new clan', async () => {
     prismaMock.clan.findMany.mockResolvedValue([]);
 
-    prismaMock.player.groupBy.mockResolvedValue(
+    groupByMock.mockResolvedValue(
       [
         {
           name: 'player1',
@@ -93,7 +96,7 @@ describe('fillClanActivePlayerCount', () => {
       ]
     );
 
-    prismaMock.player.groupBy.mockResolvedValue(
+    groupByMock.mockResolvedValue(
       [
         {
           name: 'player1',

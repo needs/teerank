@@ -1,6 +1,6 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["typedSql", "postgresqlExtensions"]
+  previewFeatures = ["typedSql", "postgresqlExtensions", "tracing"]
   binaryTargets   = env("PRISMA_BINARY_TARGETS")
 }
 

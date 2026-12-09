@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/worker/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
@@ -59,13 +60,12 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "apps/worker/jest.config.ts",
+        "jestConfig": "apps/worker/jest.config.ts"
       }
     },
     "docker-build": {
       "dependsOn": ["build"],
       "command": "docker build -f apps/worker/Dockerfile . -t worker"
     }
-  },
-  "tags": []
+  }
 }

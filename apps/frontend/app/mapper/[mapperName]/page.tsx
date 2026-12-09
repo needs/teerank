@@ -11,11 +11,10 @@ import { getMapperMaps } from '../../../utils/ddnetMap';
 import { List, ListCell } from '../../../components/List';
 import { DDNetAttribution } from '../../../components/DDNetAttribution';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { mapperName } = paramsSchema.parse(params);
 
   return {
@@ -27,11 +26,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function Index({
-  params,
-}: {
-  params: { [key: string]: string };
+export default async function Index(props: {
+  params: Promise<{ [key: string]: string }>;
 }) {
+  const params = await props.params;
   const { mapperName } = paramsSchema.parse(params);
 
   const maps = await getMapperMaps(mapperName);
@@ -42,7 +40,9 @@ export default async function Index({
 
   const totalFinishes = maps.reduce((sum, map) => sum + map.finishCount, 0);
   const releaseYears = maps.flatMap((map) =>
-    map.releasedAt === null ? [] : [localizeUtcDay(map.releasedAt).getFullYear()]
+    map.releasedAt === null
+      ? []
+      : [localizeUtcDay(map.releasedAt).getFullYear()]
   );
 
   const minYear = Math.min(...releaseYears);
@@ -51,8 +51,8 @@ export default async function Index({
     releaseYears.length === 0
       ? ''
       : minYear === maxYear
-        ? ` · released ${minYear}`
-        : ` · released ${minYear}–${maxYear}`;
+      ? ` · released ${minYear}`
+      : ` · released ${minYear}–${maxYear}`;
 
   return (
     <main className="flex flex-col gap-4 py-8">
@@ -81,7 +81,9 @@ export default async function Index({
             <ListCell
               label={map.name}
               href={{
-                pathname: `/gametype/${encodeString(map.gameTypeName)}/map/${encodeString(map.name)}`,
+                pathname: `/gametype/${encodeString(
+                  map.gameTypeName
+                )}/map/${encodeString(map.name)}`,
               }}
             />
             <ListCell label={map.category} />

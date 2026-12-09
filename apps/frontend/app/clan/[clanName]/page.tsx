@@ -12,11 +12,10 @@ import {
   listClanPlayersWithoutShared,
 } from '@prisma/client/sql';
 import { sharedHiddenParam } from '../../../utils/shared';
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { clanName } = paramsSchema.parse(params);
 
   return {
@@ -28,16 +27,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: z.infer<typeof paramsSchema>;
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { clanName } = paramsSchema.parse(params);
   const { page } = searchParamPageSchema.parse(searchParams);
-  const showPastMembers = searchParams.past === 'true' || searchParams.past === '1';
+  const showPastMembers =
+    searchParams.past === 'true' || searchParams.past === '1';
 
   let nameFilter: string[] | undefined;
   let filteredCount: number | undefined;
@@ -144,7 +143,9 @@ export default async function Index({
       }
     }
     params.set('page', maxPage.toString());
-    return redirect(`/clan/${encodeURIComponent(clanName)}?${params.toString()}`);
+    return redirect(
+      `/clan/${encodeURIComponent(clanName)}?${params.toString()}`
+    );
   }
 
   return (
@@ -163,10 +164,12 @@ export default async function Index({
           lastSeenAt: playerInfo.player.lastSeenAt,
           pollCount: playerInfo.player.pollCount,
           occurrenceCount: playerInfo.player.occurrenceCount,
-          gameServers: playerInfo.player.gameServerStateClients.map((client) => ({
-            ip: client.gameServerState.gameServer?.ip ?? '',
-            port: client.gameServerState.gameServer?.port ?? 0,
-          })),
+          gameServers: playerInfo.player.gameServerStateClients.map(
+            (client) => ({
+              ip: client.gameServerState.gameServer?.ip ?? '',
+              port: client.gameServerState.gameServer?.port ?? 0,
+            })
+          ),
         }))}
       />
     </div>

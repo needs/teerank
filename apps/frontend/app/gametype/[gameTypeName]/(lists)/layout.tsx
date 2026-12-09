@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import prisma from '../../../../utils/prisma';
 import { LayoutTabs } from '../LayoutTabs';
 import { paramsSchema } from '../schema';
@@ -6,13 +7,13 @@ import { encodeString } from '../../../../utils/encoding';
 import { ActivityHeader } from '../../../../components/ActivityHeader';
 import { getGameTypeActivity } from '../../../../utils/activity';
 
-export default async function Index({
-  children,
-  params,
-}: {
+export default async function Index(props: {
   children: React.ReactNode;
-  params: { gameType: string };
+  params: Promise<z.infer<typeof paramsSchema>>;
 }) {
+  const params = await props.params;
+  const { children } = props;
+
   const { gameTypeName } = paramsSchema.parse(params);
 
   const gameType = await prisma.gameType.findUnique({

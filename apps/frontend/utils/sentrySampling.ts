@@ -20,9 +20,11 @@ export const ignoreTransactions = [
 ];
 
 type SamplingContext = {
-  request?: { headers?: Record<string, string> };
+  normalizedRequest?: { headers?: Record<string, string | undefined> };
 };
 
-export function tracesSampler({ request }: SamplingContext) {
-  return isbot(request?.headers?.['user-agent']) ? 0 : tracesSampleRate;
+export function tracesSampler({ normalizedRequest }: SamplingContext) {
+  return isbot(normalizedRequest?.headers?.['user-agent'])
+    ? 0
+    : tracesSampleRate;
 }

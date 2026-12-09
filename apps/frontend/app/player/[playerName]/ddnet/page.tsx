@@ -18,11 +18,10 @@ import {
   getDdnetPlayer,
 } from '../../../../utils/ddnetPlayer';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: z.infer<typeof paramsSchema>;
+export async function generateMetadata(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
 
   return {
@@ -40,13 +39,12 @@ function mapHref(mapName: string) {
   };
 }
 
-export default async function Index({
-  params,
-  searchParams,
-}: {
-  params: z.infer<typeof paramsSchema>;
-  searchParams: { [key: string]: string | string[] | undefined };
+export default async function Index(props: {
+  params: Promise<z.infer<typeof paramsSchema>>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { playerName } = paramsSchema.parse(params);
   const { page } = searchParamPageSchema.parse(searchParams);
 

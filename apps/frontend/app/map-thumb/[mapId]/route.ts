@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
-import prisma from "../../../utils/prisma";
+import { notFound } from 'next/navigation';
+import prisma from '../../../utils/prisma';
 
 export async function GET(
   _request: Request,
-  { params }: { params: { mapId: string } }
+  props: { params: Promise<{ mapId: string }> }
 ) {
+  const params = await props.params;
   const mapId = Number(params.mapId);
 
   if (!Number.isInteger(mapId)) {
